@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《六十二，向前闯》62 班专属毕业纪念班歌</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ABCJS CDN (三级保险高可用国内镜像源) -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/abcjs/6.2.2/abcjs-basic-min.js"></script>
+    <script>
+        if (typeof abcjs === 'undefined') {
+            console.log("SYSTEM: BootCDN load failed, switching to Baomitu CDN...");
+            document.write('<script src="https://lib.baomitu.com/abcjs/6.2.2/abcjs-basic-min.js"><\/script>');
+        }
+    </script>
+    <script>
+        if (typeof abcjs === 'undefined') {
+            console.log("SYSTEM: Baomitu CDN load failed, switching to jsDelivr CDN...");
+            document.write('<script src="https://cdn.jsdelivr.net/npm/abcjs@6.2.2/dist/abcjs-basic-min.js"><\/script>');
+        }
+    </script>
+    <!-- Font Awesome Icons (国内加速源) -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+        .music-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        #notation-canvas {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-200 pb-12">
+
+    <!-- Top Floating Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800/80 py-4 px-6 mb-8 shadow-xl">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-bolt-lightning text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg text-white tracking-wider">六十二，向前闯</h1>
+                    <p class="text-[10px] text-emerald-400 font-bold tracking-widest uppercase">Class 62 Graduation Song</p>
+                </div>
+            </div>
+            <!-- Nav buttons -->
+            <div class="flex items-center gap-3">
+                <a href="index_62.html" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold border border-slate-700/60 shadow-sm flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-compact-disc"></i> 返回62班歌曲大厅
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="max-w-4xl mx-auto px-4 grid grid-cols-1 md:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Song Player Card -->
+        <div class="md:col-span-5 space-y-6">
+            <!-- Player Card -->
+            <div class="music-card p-6 rounded-3xl shadow-xl flex flex-col items-center text-center relative overflow-hidden">
+                <!-- Decorative Album Ring -->
+                <div class="w-44 h-44 rounded-full bg-gradient-to-tr from-emerald-400 via-indigo-500 to-pink-500 p-1 shadow-2xl relative mb-6 animate-[spin_20s_linear_infinite]" id="albumCover">
+                    <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center relative overflow-hidden">
+                        <!-- Vinyl grooves -->
+                        <div class="absolute inset-2 rounded-full border border-gray-700/30"></div>
+                        <div class="absolute inset-6 rounded-full border border-gray-700/30"></div>
+                        <div class="absolute inset-10 rounded-full border border-gray-700/30"></div>
+                        <!-- Center label -->
+                        <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center p-1 shadow-inner">
+                            <div class="w-full h-full rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                <i class="fa-solid fa-compact-disc text-2xl animate-[spin_4s_linear_infinite]" id="vinylLabel"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Song Info -->
+                <div class="mb-6">
+                    <h2 class="text-2xl font-black text-white tracking-wide mb-1">
+                        《六十二，向前闯》
+                    </h2>
+                    <span class="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-extrabold rounded-full uppercase tracking-wider">62 班明快校园流行</span>
+                    <p class="text-xs text-slate-400 mt-3">
+                        <span>轻快节奏</span>•<span>4/4 拍</span>•<span>1=C</span>•<span>♩=116</span>
+                    </p>
+                </div>
+
+                <!-- Custom Audio Controller -->
+                <div class="w-full space-y-4">
+                    <!-- Progress Section -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] text-slate-400 font-bold px-1">
+                            <span id="currentTime">00:00</span>
+                            <span id="totalDuration">02:45</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full cursor-pointer relative overflow-hidden" id="progressBarContainer">
+                            <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 h-full rounded-full w-0 transition-all duration-100" id="progressBar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Controls buttons -->
+                    <div class="flex items-center justify-center gap-6 py-2">
+                        <button id="restartBtn" class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center transition-colors active:scale-95" title="重头开始">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button id="playBtn" class="w-16 h-16 rounded-full bg-emerald-600 text-white shadow-lg hover:bg-emerald-500 flex items-center justify-center transition-all duration-300 active:scale-95">
+                            <i class="fa-solid fa-play text-xl ml-1" id="playIcon"></i>
+                            <div id="loaderIcon" class="hidden animate-spin rounded-full h-6 w-6 border-2 border-white border-t-transparent"></div>
+                        </button>
+                        <button id="muteBtn" class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center transition-colors active:scale-95" title="静音切换">
+                            <i class="fa-solid fa-volume-high" id="muteIcon"></i>
+                        </button>
+                    </div>
+
+                    <!-- Active Playback Method Badge -->
+                    <div class="bg-slate-800/80 rounded-xl py-2 px-3 text-[10px] text-slate-400 font-semibold flex items-center justify-center gap-2 border border-slate-700/30">
+                        <span id="playbackBadgeIcon" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="playbackBadgeText">首选：加载高保真 liushier_xiangqianchuang.mp3 伴奏</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meta Data Specs Card -->
+            <div class="music-card p-5 rounded-3xl shadow-lg space-y-4">
+                <h3 class="font-bold text-slate-300 text-xs flex items-center gap-2 uppercase tracking-widest text-emerald-400">
+                    <i class="fa-solid fa-sliders"></i> 编曲规格说明
+                </h3>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-800/50 p-2.5 rounded-2xl border border-slate-700/20">
+                        <span class="text-slate-500 block mb-0.5">全长</span>
+                        <span class="font-bold text-slate-300">2分45秒</span>
+                    </div>
+                    <div class="bg-slate-800/50 p-2.5 rounded-2xl border border-slate-700/20">
+                        <span class="text-slate-500 block mb-0.5">编曲走向</span>
+                        <span class="font-bold text-slate-300">轻快朝气进行曲</span>
+                    </div>
+                    <div class="bg-slate-800/50 p-2.5 rounded-2xl border border-slate-700/20">
+                        <span class="text-slate-500 block mb-0.5">配器</span>
+                        <span class="font-bold text-slate-300">清脆吉他+卡宏鼓</span>
+                    </div>
+                    <div class="bg-slate-800/50 p-2.5 rounded-2xl border border-slate-700/20">
+                        <span class="text-slate-500 block mb-0.5">调性</span>
+                        <span class="font-bold text-slate-300">C大调</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Lyrics Card -->
+        <div class="md:col-span-7">
+            <div class="music-card p-8 rounded-3xl shadow-xl h-full flex flex-col">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-5 mb-6">
+                    <h3 class="font-black text-white text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-feather-pointed text-emerald-400"></i> 完整歌词 & 乐谱对照
+                    </h3>
+                    <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-lg font-bold">C 调大调</span>
+                </div>
+
+                <!-- Scrolling Lyrics Area -->
+                <div class="space-y-6 text-sm text-slate-300 overflow-y-auto max-h-[500px] pr-2 flex-grow scrollbar-thin">
+                    
+                    <section class="lyrics-block">
+                        <h4 class="text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> 【前奏】
+                        </h4>
+                        <p class="text-xs text-slate-500 italic">【清脆快节奏鼓点渐入，带来扑面而来的青春朝气】</p>
+                    </section>
+
+                    <section class="lyrics-block">
+                        <h4 class="text-xs font-extrabold text-emerald-400 mb-2 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span> 【主歌 1】
+                        </h4>
+                        <div class="space-y-2 font-medium text-slate-200 pl-3 border-l-2 border-emerald-500/30">
+                            <p>晨光洒满教室窗，六十二班聚一堂</p>
+                            <p>怀揣少年小梦想，并肩奔赴好时光</p>
+                            <p>勤学不怕路途长，笑脸迎着风和光</p>
+                            <p>互帮互助心发烫，青春肆意在生长</p>
+                        </div>
+                    </section>
+
+                    <section class="lyrics-block bg-gradient-to-r from-emerald-500/10 to-indigo-500/10 p-4 rounded-2xl border border-emerald-500/15">
+                        <h4 class="text-xs font-extrabold text-emerald-400 mb-2 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span> 【副歌 - 高潮】
+                        </h4>
+                        <div class="space-y-2 font-bold text-slate-100 pl-3 border-l-2 border-emerald-500">
+                            <p>六十二，志气扬，乘风破浪当自强！</p>
+                            <p>踏书山，追暖阳，携手展翅向远方！</p>
+                            <p>六十二，聚光芒，热血少年意气昂！</p>
+                            <p>同奋进，创辉煌，不负年少好时光！</p>
+                        </div>
+                    </section>
+
+                    <section class="lyrics-block">
+                        <h4 class="text-xs font-extrabold text-emerald-400 mb-2 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span> 【主歌 2】
+                        </h4>
+                        <div class="space-y-2 font-medium text-slate-200 pl-3 border-l-2 border-emerald-500/30">
+                            <p>笔尖写下新向往，汗水浇灌新希望</p>
+                            <p>挫折跌倒不慌张，同伴撑腰有力量</p>
+                            <p>朝夕相伴共成长，同心凝聚一身光</p>
+                            <p>脚踏实地步步闯，未来由我们开创</p>
+                        </div>
+                    </section>
+
+                    <section class="lyrics-block bg-gradient-to-r from-emerald-500/10 to-indigo-500/10 p-4 rounded-2xl border border-emerald-500/15">
+                        <h4 class="text-xs font-extrabold text-emerald-400 mb-2 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span> 【副歌 - 重复】
+                        </h4>
+                        <div class="space-y-2 font-bold text-slate-100 pl-3 border-l-2 border-emerald-500">
+                            <p>六十二，志气扬，乘风破浪当自强！</p>
+                            <p>踏书山，追暖阳，携手展翅向远方！</p>
+                            <p>六十二，聚光芒，热血少年意气昂！</p>
+                            <p>同奋进，创辉煌，不负年少好时光！</p>
+                        </div>
+                    </section>
+
+                    <section class="lyrics-block">
+                        <h4 class="text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> 【尾声】
+                        </h4>
+                        <div class="space-y-2 font-bold text-slate-200 pl-3 border-l-2 border-slate-600">
+                            <p>六十二，在路上！</p>
+                            <p>向梦想，去翱翔！</p>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Footer tip -->
+                <div class="mt-4 pt-4 border-t border-slate-800 text-[10px] text-slate-500 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-emerald-400"></i>
+                    <span>全网最完美适配：支持检测目录下 liushier_xiangqianchuang.mp3 文件。缺失时自动通过 Web Audio API 合成实时钢琴乐。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Native Containers for ABCJS Rendering -->
+    <div id="notation-canvas"></div>
+    <div id="audio-midi-container" style="display: none;"></div>
+    <audio id="parentAudio" src="liushier_xiangqianchuang.mp3" preload="auto"></audio>
+
+    <script>
+        const abcString = `X:1
+T:六十二，向前闯 (62班歌伴奏)
+M:4/4
+L:1/8
+Q:1/4=116
+K:C
+G2 c2 c2 d2 | e2 e2 d2 c2 | A2 d2 d2 e2 | f2 f2 e2 d2 |
+g2 g2 e2 c2 | a2 a2 f2 d2 | g2 f2 e2 d2 | c8 |]`;
+
+        let visualObj;
+        let synthControl;
+        let myAudioContext;
+        
+        let parentAudio = document.getElementById('parentAudio');
+        let useAudioFile = true;
+        let isPlaying = false;
+        let midiStartTime = 0;
+        let currentMidiSeconds = 0;
+        const midiLength = 16.0;
+
+        // Elements
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const loaderIcon = document.getElementById('loaderIcon');
+        const progressBar = document.getElementById('progressBar');
+        const progressBarContainer = document.getElementById('progressBarContainer');
+        const currentTimeEl = document.getElementById('currentTime');
+        const totalDurationEl = document.getElementById('totalDuration');
+        const albumCover = document.getElementById('albumCover');
+        const restartBtn = document.getElementById('restartBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const muteIcon = document.getElementById('muteIcon');
+        const playbackBadgeIcon = document.getElementById('playbackBadgeIcon');
+        const playbackBadgeText = document.getElementById('playbackBadgeText');
+
+        try {
+            visualObj = abcjs.renderAbc("notation-canvas", abcString, {
+                responsive: "resize"
+            })[0];
+        } catch (e) {
+            console.warn('ABCJS Visual Render skipped:', e);
+        }
+
+        parentAudio.src = 'liushier_xiangqianchuang.mp3';
+        
+        parentAudio.addEventListener('loadedmetadata', () => {
+            if (useAudioFile) {
+                totalDurationEl.innerText = formatTime(parentAudio.duration || 165);
+            }
+        });
+
+        async function initMidiSynth() {
+            if (synthControl) return;
+            try {
+                synthControl = new abcjs.synth.SynthController();
+                synthControl.load("#audio-midi-container", {
+                    onFinished: function() {
+                        if (useAudioFile) return;
+                        stopPlaybackState();
+                    }
+                }, {
+                    displayRestart: false,
+                    displayPlay: false,
+                    displayProgress: false
+                });
+
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                myAudioContext = new AudioContextClass();
+
+                const midiBuffer = new abcjs.synth.CreateSynth();
+                await midiBuffer.init({
+                    visualObj: visualObj,
+                    audioContext: myAudioContext,
+                    options: {
+                        soundFontUrl: "https://metis-online.fbcontent.cn/metis-misc/abcjs-soundfonts/"
+                    }
+                });
+
+                await synthControl.setTune(visualObj, false, {
+                    audioContext: myAudioContext,
+                    soundFontUrl: "https://metis-online.fbcontent.cn/metis-misc/abcjs-soundfonts/"
+                });
+            } catch (err) {
+                console.error("MIDI Synth Init Error:", err);
+            }
+        }
+
+        function stopPlaybackState() {
+            isPlaying = false;
+            playIcon.className = "fa-solid fa-play text-xl ml-1";
+            albumCover.style.animationPlayState = 'paused';
+            progressBar.style.width = '0%';
+            currentTimeEl.innerText = '00:00';
+            currentMidiSeconds = 0;
+        }
+
+        async function playMidiFallback() {
+            try {
+                await initMidiSynth();
+                if (myAudioContext && myAudioContext.state === 'suspended') {
+                    await myAudioContext.resume();
+                }
+                if (synthControl) {
+                    await synthControl.play();
+                    midiStartTime = Date.now() - (currentMidiSeconds * 1000);
+                    onPlayStarted();
+                    updateMidiProgress();
+                    playbackBadgeIcon.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+                    playbackBadgeText.innerText = "高保真合成中：本地钢琴 MIDI 实时伴奏";
+                } else {
+                    throw new Error("SynthControl missing");
+                }
+            } catch (e) {
+                console.error("MIDI Playback failed:", e);
+                loaderIcon.classList.add('hidden');
+                playIcon.classList.remove('hidden');
+                alert("播放失败：未检测到本地 liushier_xiangqianchuang.mp3 班歌音频文件，且 MIDI 钢琴合成播放也失败了。请生成后将其命名为 liushier_xiangqianchuang.mp3 放在网页同目录下，再进行播放。");
+            }
+        }
+
+        let triedDoubleExtension = false;
+
+        playBtn.addEventListener('click', async () => {
+            if (isPlaying) {
+                isPlaying = false;
+                playIcon.className = "fa-solid fa-play text-xl ml-1";
+                albumCover.style.animationPlayState = 'paused';
+                if (useAudioFile) {
+                    parentAudio.pause();
+                } else {
+                    if (synthControl) synthControl.pause();
+                }
+            } else {
+                playIcon.classList.add('hidden');
+                loaderIcon.classList.remove('hidden');
+
+                if (useAudioFile) {
+                    attemptPlay();
+                } else {
+                    playMidiFallback();
+                }
+            }
+        });
+
+        function attemptPlay() {
+            parentAudio.play().then(() => {
+                onPlayStarted();
+                playbackBadgeIcon.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                playbackBadgeText.innerText = "高保真播放中：本地 " + (parentAudio.src.includes('mp3.mp3') ? 'liushier_xiangqianchuang.mp3.mp3' : 'liushier_xiangqianchuang.mp3') + " 音频";
+            }).catch(err => {
+                console.warn("Direct MP3 play failed, testing fallback paths...", err);
+                
+                if (err.name === 'NotAllowedError') {
+                    alert("浏览器音频安全限制，请先点击页面任意空白处激活后再次点击播放。");
+                    loaderIcon.classList.add('hidden');
+                    playIcon.classList.remove('hidden');
+                } else if (!triedDoubleExtension) {
+                    triedDoubleExtension = true;
+                    parentAudio.src = 'liushier_xiangqianchuang.mp3.mp3';
+                    parentAudio.load();
+                    attemptPlay();
+                } else {
+                    console.log("本地 MP3 音频组件完全缺失，开启 ABCJS 实时 MIDI 合成伴奏引擎！");
+                    useAudioFile = false;
+                    playMidiFallback();
+                }
+            });
+        }
+
+        function onPlayStarted() {
+            isPlaying = true;
+            loaderIcon.classList.add('hidden');
+            playIcon.classList.remove('hidden');
+            playIcon.className = "fa-solid fa-pause text-xl";
+            albumCover.style.animationPlayState = 'running';
+            if (useAudioFile) {
+                updateAudioProgress();
+            }
+        }
+
+        function updateAudioProgress() {
+            if (!isPlaying || !useAudioFile) return;
+            const cur = parentAudio.currentTime;
+            const dur = parentAudio.duration || 165;
+            const pct = (cur / dur) * 100;
+            progressBar.style.width = pct + '%';
+            currentTimeEl.innerText = formatTime(cur);
+            totalDurationEl.innerText = formatTime(dur);
+            setTimeout(updateAudioProgress, 250);
+        }
+
+        function updateMidiProgress() {
+            if (!isPlaying || useAudioFile) return;
+            currentMidiSeconds = (Date.now() - midiStartTime) / 1000;
+            if (currentMidiSeconds >= midiLength) {
+                stopPlaybackState();
+                return;
+            }
+            const pct = (currentMidiSeconds / midiLength) * 100;
+            progressBar.style.width = pct + '%';
+            currentTimeEl.innerText = formatTime(currentMidiSeconds);
+            totalDurationEl.innerText = formatTime(midiLength);
+            setTimeout(updateMidiProgress, 100);
+        }
+
+        progressBarContainer.addEventListener('click', (e) => {
+            const rect = progressBarContainer.getBoundingClientRect();
+            const pct = (e.clientX - rect.left) / rect.width;
+            const targetSec = pct * (useAudioFile ? (parentAudio.duration || 165) : midiLength);
+            
+            if (useAudioFile) {
+                parentAudio.currentTime = targetSec;
+            } else {
+                currentMidiSeconds = targetSec;
+                midiStartTime = Date.now() - (currentMidiSeconds * 1000);
+                if (synthControl) {
+                    synthControl.seek(pct);
+                }
+            }
+            progressBar.style.width = (pct * 100) + '%';
+            currentTimeEl.innerText = formatTime(targetSec);
+        });
+
+        restartBtn.addEventListener('click', () => {
+            if (useAudioFile) {
+                parentAudio.currentTime = 0;
+            } else {
+                currentMidiSeconds = 0;
+                midiStartTime = Date.now();
+                if (synthControl) {
+                    synthControl.seek(0);
+                }
+            }
+            progressBar.style.width = '0%';
+            currentTimeEl.innerText = '00:00';
+        });
+
+        muteBtn.addEventListener('click', () => {
+            if (useAudioFile) {
+                parentAudio.muted = !parentAudio.muted;
+                muteIcon.className = parentAudio.muted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+            } else {
+                alert("MIDI 音频不支持静音，请直接调整您的系统音量。");
+            }
+        });
+
+        function formatTime(secs) {
+            if (isNaN(secs)) return '00:00';
+            const m = Math.floor(secs / 60).toString().padStart(2, '0');
+            const s = Math.floor(secs % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+    </script>
+</body>
+</html>
