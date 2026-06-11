@@ -267,7 +267,7 @@
     <!-- Hidden Native Containers for ABCJS Rendering -->
     <div id="notation-canvas"></div>
     <div id="audio-midi-container" style="display: none;"></div>
-    <audio id="parentAudio" src="erban_shiguang.mp3" preload="auto"></audio>
+    <audio id="parentAudio" src="《二班拾光》俺是你的可丽饼果冻.mp3" preload="auto"></audio>
 
     <script>
         const abcString = `X:1
@@ -316,7 +316,31 @@ D E G A | G E D2 | D E G E | D C C2 |]`;
             console.warn('ABCJS Visual Render skipped:', e);
         }
 
-        parentAudio.src = 'erban_shiguang.mp3';
+        // === 自动匹配本地 MP3 文件名（兼容用户实际命名与标点差异）===
+        var __short = 'erban_shiguang.mp3';
+        var __raw = '《二班拾光》俺是你的可丽饼果冻.mp3';
+        var __cands = (function(){
+            var out = [], seen = {};
+            function add(s){ if(s && !seen[s]){ seen[s]=1; out.push(s); } }
+            var swaps = [['，',','],['－','-'],['–','-'],['　',' ']];
+            var pool = [__raw];
+            swaps.forEach(function(p){
+                var a=p[0], b=p[1], nx=[];
+                pool.forEach(function(s){
+                    nx.push(s);
+                    if(s.indexOf(a)>=0) nx.push(s.split(a).join(b));
+                    if(s.indexOf(b)>=0) nx.push(s.split(b).join(a));
+                });
+                pool = nx;
+            });
+            pool.forEach(add);
+            add(__raw.replace(/\.mp3$/, '.mp3.mp3'));
+            add(__short);
+            add(__short.replace(/\.mp3$/, '.mp3.mp3'));
+            return out;
+        })();
+        var __candIdx = 0;
+        parentAudio.src = __cands[0];
         
         parentAudio.addEventListener('loadedmetadata', () => {
             if (useAudioFile) {
@@ -421,7 +445,7 @@ D E G A | G E D2 | D E G E | D C C2 |]`;
             parentAudio.play().then(() => {
                 onPlayStarted();
                 playbackBadgeIcon.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-                playbackBadgeText.innerText = "高保真播放中：本地 " + (parentAudio.src.includes('mp3.mp3') ? 'erban_shiguang.mp3.mp3' : 'erban_shiguang.mp3') + " 音频";
+                playbackBadgeText.innerText = "高保真播放中：本地 " + decodeURIComponent((parentAudio.src.split('/').pop()||'')) + " 音频";
             }).catch(err => {
                 console.warn("Direct MP3 play failed, testing fallback paths...", err);
                 
@@ -429,9 +453,9 @@ D E G A | G E D2 | D E G E | D C C2 |]`;
                     alert("浏览器音频安全限制，请先点击页面任意空白处激活后再次点击播放。");
                     loaderIcon.classList.add('hidden');
                     playIcon.classList.remove('hidden');
-                } else if (!triedDoubleExtension) {
-                    triedDoubleExtension = true;
-                    parentAudio.src = 'erban_shiguang.mp3.mp3';
+                } else if (__candIdx < __cands.length - 1) {
+                    __candIdx++;
+                    parentAudio.src = __cands[__candIdx];
                     parentAudio.load();
                     attemptPlay();
                 } else {
